@@ -69,6 +69,7 @@ button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .pop .big{display:block;font:400 40px/1.2 'Do Hyeon',sans-serif;color:var(--ac);margin-bottom:14px}
 .pop small{display:block;color:var(--mu);margin-bottom:16px}
 .pop button{width:100%}
+.pop{max-height:90vh;max-height:90dvh;overflow:auto}
 .rest{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ac);color:var(--on);border-radius:12px;padding:6px 12px;margin-bottom:12px}
 .rest[hidden]{display:none}
 .rest b{font:400 36px/1.2 'Do Hyeon',sans-serif}
@@ -100,6 +101,7 @@ S=S||{routines:[
 {id:1,name:'가슴과 삼두',ex:[{n:'벤치프레스',s:4,r:8,w:40},{n:'인클라인 덤벨프레스',s:3,r:10,w:14},{n:'트라이셉스 푸시다운',s:3,r:12,w:20}]},
 {id:2,name:'하체',ex:[{n:'스쿼트',s:4,r:8,w:50},{n:'레그프레스',s:3,r:12,w:80}]}],logs:[],active:null};
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+if(!S.rec){S.routines.unshift({id:900001,name:'추천 전신 루틴',ex:[{n:'바벨 벤치 프레스',s:3,r:12,w:30},{n:'랫 풀다운',s:3,r:12,w:20},{n:'레그 프레스',s:3,r:12,w:40},{n:'덤벨 숄더 프레스',s:3,r:12,w:10},{n:'덤벨 컬',s:3,r:12,w:10}]});S.rec=1;save()}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const $=s=>document.querySelector(s);
@@ -140,8 +142,9 @@ function vRoutine(){
  return h+'<button data-a="rnew">새 루틴 만들기</button>';
 }
 
-const EX={'등 운동':['풀업(턴걸이)','친업(언더그립 턴걸이)','랫 풀다운','비하인드 넥 풀다운','클로즈 그립 / V바 풀다운','스트레이트 암 풀다운(케이블 푸시다운)','풀오버(덤벨·케이블·머신)','바벨 로우(펜들레이 로우·벤트오버 로우)','덤벨 로우(원암 덤벨 로우·체스트 서포티드 로우)','시티드 케이블 로우','T바 로우','인버티드 로우(바디웨이트 로우)','머신 로우','페이스 풀','리어 델트 플라이(덤벨·머신·케이블)','슈러그(바벨·덤벨·머신·케이블)','컨벤셔널 데드리프트','랙 풀(블록 풀)','백 익스텐션(하이퍼 익스텐션)'],'가슴 운동':['바벨 벤치 프레스','인클라인 바벨 / 덤벨 프레스','디클라인 바벨 / 덤벨 프레스','덤벨 벤치 프레스','체스트 프레스 머신','딥스(체스트 딥스)','푸쉴업(팔굽혀펴기)','덤벨 플라이','인클라인 덤벨 플라이','케이블 크로스오버(하이·미드·로우)','펙 덱 플라이(버터플라이 머신)'],'하체 운동':['바벨 백 스쿼트(하이바·로우바)','프론트 스쿼트','고블릿 스쿼트','핵 스쿼트 머신','레그 프레스','레그 익스텐션','스플릿 스쿼트 / 불가리안 스플릿 스쿼트','런지(포워드·리버스·워킹 런지)','스텔업','월 싳(Wall Sit)','루마니안 데드리프트(RDL · 바벨/덤벨)','스티프 레그 데드리프트(SLDL)','스모 데드리프트','라잉 레그 컬','시티드 레그 컬','스탠딩 레그 컬','노르딕 햄스트링 컬','굿모닝 익서사이즈','힙 쓰러스트(바벨·머신)','글루트 브릿지','케이블 킵백 / 글루트 머신','힙 어브덕션 머신(사이드 레그 레이즈·밴드 워크)','힙 어덕션 머신','케틀벨 스윙','스탠딩 카프 레이즈(머신·스미스머신·덤벨)','시티드 카프 레이즈','레그 프레스 카프 레이즈']};
-function addEx(n){if(pick==='edit'&&edit)edit.ex.push({n,s:3,r:15,w:10});else if(S.active)S.active.ex.push({n,sets:Array.from({length:3},()=>({w:10,r:15,d:0}))});pick=null;pickQ=''}
+const WD={'등 운동':20,'가슴 운동':30,'하체 운동':40,'어깨 운동':10,'팔 운동':10};
+const EX={'등 운동':['풀업(턱걸이)','친업(언더그립 턱걸이)','랫 풀다운','비하인드 넥 풀다운','클로즈 그립 / V바 풀다운','스트레이트 암 풀다운(케이블 푸시다운)','풀오버(덤벨·케이블·머신)','바벨 로우(펜들레이 로우·벤트오버 로우)','덤벨 로우(원암 덤벨 로우·체스트 서포티드 로우)','시티드 케이블 로우','T바 로우','인버티드 로우(바디웨이트 로우)','머신 로우','페이스 풀','리어 델트 플라이(덤벨·머신·케이블)','슈러그(바벨·덤벨·머신·케이블)','컨벤셔널 데드리프트','랙 풀(블록 풀)','백 익스텐션(하이퍼 익스텐션)'],'가슴 운동':['바벨 벤치 프레스','인클라인 바벨 / 덤벨 프레스','디클라인 바벨 / 덤벨 프레스','덤벨 벤치 프레스','체스트 프레스 머신','딥스(체스트 딥스)','푸쉬업(팔굽혀펴기)','덤벨 플라이','인클라인 덤벨 플라이','케이블 크로스오버(하이·미드·로우)','펙 덱 플라이(버터플라이 머신)'],'하체 운동':['바벨 백 스쿼트(하이바·로우바)','프론트 스쿼트','고블릿 스쿼트','핵 스쿼트 머신','레그 프레스','레그 익스텐션','스플릿 스쿼트 / 불가리안 스플릿 스쿼트','런지(포워드·리버스·워킹 런지)','스텝업','월 싯(Wall Sit)','루마니안 데드리프트(RDL · 바벨/덤벨)','스티프 레그 데드리프트(SLDL)','스모 데드리프트','라잉 레그 컬','시티드 레그 컬','스탠딩 레그 컬','노르딕 햄스트링 컬','굿모닝 엑서사이즈','힙 쓰러스트(바벨·머신)','글루트 브릿지','케이블 킥백 / 글루트 머신','힙 어브덕션 머신(사이드 레그 레이즈·밴드 워크)','힙 어덕션 머신','케틀벨 스윙','스탠딩 카프 레이즈(머신·스미스머신·덤벨)','시티드 카프 레이즈','레그 프레스 카프 레이즈'],'어깨 운동':['바벨 오버헤드 프레스(밀리터리 프레스)','덤벨 숄더 프레스','아놀드 프레스','숄더 프레스 머신','사이드 레터럴 레이즈(덤벨·케이블·머신)','프론트 레이즈(덤벨·바벨·플레이트)','벤트오버 레터럴 레이즈','업라이트 로우'],'팔 운동':['바벨 컬','덤벨 컬','해머 컬','인클라인 덤벨 컬','프리처 컬(스콧 컬)','케이블 컬','컨센트레이션 컬','라잉 트라이셉스 익스텐션(스컬 크러셔)','트라이셉스 푸시다운(케이블)','오버헤드 트라이셉스 익스텐션(덤벨·케이블)','클로즈 그립 벤치 프레스','벤치 딥스(트라이셉스 딥스)','덤벨 킥백','리스트 컬','리버스 컬']};
+function addEx(n,w=10){if(pick==='edit'&&edit)edit.ex.push({n,s:3,r:15,w});else if(S.active)S.active.ex.push({n,sets:Array.from({length:3},()=>({w,r:15,d:0}))});pick=null;pickQ=''}
 function stp(j,k,lb,v,f){return `<div><small class="lb">${lb}</small><div class="stp sm"><button data-a="estp" data-j="${j}" data-k="${k}" data-d="-1" aria-label="${lb} 줄이기">−</button><input type="number" inputmode="${k==='w'?'decimal':'numeric'}" data-f="${f}" data-j="${j}" value="${v}" aria-label="${lb}"><button data-a="estp" data-j="${j}" data-k="${k}" data-d="1" aria-label="${lb} 늘리기">+</button></div></div>`}
 function cardioCard(A){const C=A.cardio=A.cardio||{k:'천국의 계단',m:0};
  return `<div class="card"><h2>유산소</h2><div class="chips" role="group" aria-label="유산소 종류">${['천국의 계단','마이마운틴','런닝머신','사이클','기타'].map(k=>`<button data-a="ck" data-k="${k}" class="${C.k===k?'on':''}">${k}</button>`).join('')}</div><small class="lb">시간(분)</small><div class="stp" style="max-width:240px"><button data-a="cm" data-d="-5" aria-label="5분 줄이기">−</button><input type="number" inputmode="numeric" data-f="cmin" value="${C.m}" aria-label="유산소 시간 분"><button data-a="cm" data-d="5" aria-label="5분 늘리기">+</button></div></div>`}
@@ -180,7 +183,7 @@ function vLogOld(){
 
 function bwCard(){const w=S.bw||70;return `<div class="card"><h2>내 체중</h2><p class="sub">운동 후 칼로리 계산에 쓰여요.</p><div class="stp" style="max-width:220px"><button data-a="bwd" aria-label="체중 1kg 줄이기">−</button><span>${w} kg</span><button data-a="bwu" aria-label="체중 1kg 늘리기">+</button></div></div>`}
 function vDone(){
- return `<div class="ov" role="dialog" aria-modal="true" aria-labelledby="dt"><div class="pop"><h2 id="dt">운동 끝! 수고했어요</h2><p class="sub">오늘 들어 올린 무게 총합</p><b class="big">${Math.round(done.vol).toLocaleString('ko-KR')} kg</b>${done.cmin?`<p class="sub">유산소</p><b class="big">${done.cmin}분</b>`:''}<p class="sub">예상 소모 칼로리</p><b class="big">약 ${done.kcal} kcal</b><small>입력한 체중(${S.bw||70}kg)과 근력운동 기준의 대략적인 추정치예요.</small><button data-a="pok">확인</button></div></div>`;
+ return `<div class="ov" role="dialog" aria-modal="true" aria-labelledby="dt"><div class="pop"><h2 id="dt">운동 끝! 수고했어요</h2><p class="sub">운동 시간</p><b class="big">${done.dur>=60?Math.floor(done.dur/60)+'시간 '+done.dur%60+'분':done.dur+'분'}</b><p class="sub">오늘 들어 올린 무게 총합</p><b class="big">${Math.round(done.vol).toLocaleString('ko-KR')} kg</b>${done.cmin?`<p class="sub">유산소</p><b class="big">${done.cmin}분</b>`:''}<p class="sub">예상 소모 칼로리</p><b class="big">약 ${done.kcal} kcal</b><small>입력한 체중(${S.bw||70}kg)과 근력운동 기준의 대략적인 추정치예요.</small><button data-a="pok">확인</button></div></div>`;
 }
 function view(keep){const y=window.scrollY;
  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
@@ -195,6 +198,7 @@ $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.d
 $('#app').oninput=e=>{
  const t=e.target,f=t.dataset.f;if(!f)return;
  const i=+t.dataset.i,j=+t.dataset.j,v=t.value;
+ if(v===''&&t.type==='number')return;
  if(f==='aw')S.active.ex[i].sets[j].w=+v||0;
  if(f==='ar')S.active.ex[i].sets[j].r=+v||0;
  if(f==='an')newEx=v;
@@ -228,7 +232,7 @@ $('#app').onclick=e=>{
  else if(a==='ck'){A.cardio.k=b.dataset.k}
  else if(a==='cm'){A.cardio.m=Math.max(0,(+A.cardio.m||0)+(+b.dataset.d))}
  else if(a==='pcl'){pick=null}
- else if(a==='pk'){addEx(Object.values(EX)[+b.dataset.c][+b.dataset.x])}
+ else if(a==='pk'){const c=Object.keys(EX)[+b.dataset.c];addEx(EX[c][+b.dataset.x],WD[c])}
  else if(a==='pc'){if(pickQ.trim())addEx(pickQ.trim())}
  else if(a==='estp'){const x=edit.ex[j],k=b.dataset.k;x[k]=Math.max(k==='s'?1:0,(+x[k]||0)+(+b.dataset.d))}
  else if(a==='pok'){done=null}
@@ -241,7 +245,7 @@ $('#app').onclick=e=>{
  else if(a==='finish'){
   let vol=0,sets=0;A.ex.forEach(x=>x.sets.forEach(s=>{if(s.d){sets++;vol+=s.w*s.r}}));
   const cmin=A.cardio?+A.cardio.m||0:0;if(sets||cmin)S.logs.push({d:Date.now(),name:A.name,vol,sets,cardio:cmin?{k:A.cardio.k,m:cmin}:null,ex:A.ex.map(x=>{const d=x.sets.filter(s=>s.d);return d.length?{n:x.n,s:d.length,r:d[d.length-1].r,w:d[d.length-1].w}:null}).filter(Boolean)});
-  const min=sets?Math.min(180,Math.max(sets*2,Math.round((Date.now()-(A.t0||Date.now()))/60000)-cmin)):0;if(sets||cmin)done={vol,sets,cmin,kcal:Math.round((5*min+6*cmin)*(S.bw||70)/60)};adding=false;delMode=false;cy=new Date().getFullYear();cm=new Date().getMonth();csel='';S.active=null;clearInterval(tInt);timer=0;tab=(sets||cmin)?'log':'today';
+  const min=sets?Math.min(180,Math.max(sets*2,Math.round((Date.now()-(A.t0||Date.now()))/60000)-cmin)):0;if(sets||cmin)done={vol,sets,cmin,dur:Math.max(1,Math.round((Date.now()-(A.t0||Date.now()))/60000)),kcal:Math.round((5*min+6*cmin)*(S.bw||70)/60)};adding=false;delMode=false;cy=new Date().getFullYear();cm=new Date().getMonth();csel='';S.active=null;clearInterval(tInt);timer=0;tab=(sets||cmin)?'log':'today';
  }
  else if(a==='rnew')edit={id:0,name:'',ex:[]};
  else if(a==='redit')edit=JSON.parse(JSON.stringify(S.routines[i]));
@@ -258,6 +262,16 @@ $('#app').onclick=e=>{
  save();view(!['start','blank','finish','cancel','redit','rnew','rsave','rcancel','lsave'].includes(a));
 
 };
+function curVal(t){const f=t.dataset.f,i=+t.dataset.i,j=+t.dataset.j;
+ if(f==='aw')return S.active.ex[i].sets[j].w;
+ if(f==='ar')return S.active.ex[i].sets[j].r;
+ if(f==='cmin')return S.active.cardio.m;
+ if(f==='es')return edit.ex[j].s;
+ if(f==='er')return edit.ex[j].r;
+ if(f==='ew')return edit.ex[j].w;
+ return 0}
+$('#app').addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('.stp input'))t.value=''});
+$('#app').addEventListener('focusout',e=>{const t=e.target;if(t.matches&&t.matches('.stp input')&&t.value==='')t.value=curVal(t)});
 view();
 </script>
 </body>
