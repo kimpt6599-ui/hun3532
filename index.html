@@ -92,6 +92,11 @@ nav button.on{color:var(--ac);font-weight:700}
 .xl .exercise-choice{display:flex;gap:10px;align-items:center;border:1px solid var(--ln);border-radius:12px;padding:8px;background:var(--bg)}
 .exercise-thumb{width:100px;height:88px;flex:none;object-fit:contain;background:#fff;border-radius:8px;cursor:zoom-in}
 .exercise-info{flex:1;min-width:0}.exercise-info button{width:100%;padding:6px 8px}.exercise-info a{display:inline-block;color:var(--ac);font-size:13px;padding:6px 0}.exercise-fallback{width:100px;flex:none;font-size:12px;color:var(--mu);text-align:center}.photo-note{font-size:12px;color:var(--mu);margin:8px 0}.photo-note a{color:var(--ac)}
+
+:root{--bg:#f3f5f9;--sf:#ffffff;--tx:#17243a;--mu:#65748a;--ac:#365de5;--ln:#e0e6ef}
+:root[data-theme="dark"]{--bg:#0c1220;--sf:#151f30;--tx:#edf2ff;--mu:#9caac1;--ac:#91a8ff;--ln:#29364b}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1220;--sf:#151f30;--tx:#edf2ff;--mu:#9caac1;--ac:#91a8ff;--ln:#29364b}}
+body{font-size:15px}main{padding:26px 16px}h1{font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:29px;letter-spacing:-1.5px;margin-bottom:8px}.card{border-radius:20px;padding:17px;box-shadow:0 4px 18px #00000008}.card h2,.pop h2{font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:19px;letter-spacing:-.6px}button{border-radius:12px;font-weight:700;font-size:14px}.sub{font-size:13px}nav{box-shadow:0 -5px 24px #00000012}nav button.on{background:color-mix(in srgb,var(--ac) 10%,transparent)}.section-label{display:flex;align-items:center;justify-content:space-between;font-weight:700;margin:22px 2px 10px}.section-label small{font-weight:400;color:var(--mu)}.rec-card{border-color:#b58b554d;background:linear-gradient(135deg,#b58b5512,transparent 65%),var(--sf)}.rec-tag{display:inline-block;color:#b9823e;font-size:11px;font-weight:700;letter-spacing:1.5px;margin-bottom:8px}.rec-list{margin:12px 0}.rec-list>div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln);font-size:13px}.rec-list small{white-space:nowrap;color:var(--mu)}.rec-card .row button{flex:1}.edit-preview{margin-bottom:10px}.exercise-choice{border-radius:14px}.exercise-info b{font-size:14px}.pk{max-width:460px}.stp button{flex-shrink:0}.set{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) 44px}
 </style>
 </head>
 <body>
@@ -105,8 +110,10 @@ S=S||{routines:[
 {id:1,name:'가슴과 삼두',ex:[{n:'벤치프레스',s:4,r:8,w:40},{n:'인클라인 덤벨프레스',s:3,r:10,w:14},{n:'트라이셉스 푸시다운',s:3,r:12,w:20}]},
 {id:2,name:'하체',ex:[{n:'스쿼트',s:4,r:8,w:50},{n:'레그프레스',s:3,r:12,w:80}]}],logs:[],active:null};
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
-if(!S.rec){S.routines.unshift({id:900001,name:'추천 전신 루틴',ex:[{n:'바벨 벤치 프레스',s:3,r:12,w:30},{n:'랫 풀다운',s:3,r:12,w:20},{n:'레그 프레스',s:3,r:12,w:40},{n:'덤벨 숄더 프레스',s:3,r:12,w:10},{n:'덤벨 컬',s:3,r:12,w:10}]});S.rec=1;save()}
-if(!S.split){S.routines.unshift({id:900002,name:'앞판 루틴 (가슴·어깨·이두·앞벅지)',ex:[{n:'바벨 벤치 프레스',s:4,r:10,w:30},{n:'체스트 프레스 머신',s:3,r:12,w:30},{n:'덤벨 숄더 프레스',s:3,r:12,w:10},{n:'사이드 레터럴 레이즈(덤벨·케이블·머신)',s:3,r:15,w:5},{n:'바벨 컬',s:3,r:12,w:10},{n:'레그 프레스',s:4,r:12,w:40},{n:'레그 익스텐션',s:3,r:15,w:40}]},{id:900003,name:'뒷판 루틴 (등·후면어깨·삼두·뒷벅지·엉덩이)',ex:[{n:'랫 풀다운',s:4,r:10,w:20},{n:'시티드 케이블 로우',s:3,r:12,w:20},{n:'리어 델트 플라이(덤벨·머신·케이블)',s:3,r:15,w:5},{n:'트라이셉스 푸시다운(케이블)',s:3,r:12,w:10},{n:'루마니안 데드리프트(RDL · 바벨/덤벨)',s:4,r:10,w:40},{n:'라잉 레그 컬',s:3,r:12,w:40},{n:'힙 쓰러스트(바벨·머신)',s:3,r:12,w:40}]});S.split=1;save()}
+if(!S.dailyMigration){
+ S.routines.forEach(r=>{if([900001,900002,900003].includes(r.id))r.id='legacy-'+r.id});
+ S.dailyMigration=1; S.rec=1; S.split=1; save();
+}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const $=s=>document.querySelector(s);
@@ -120,6 +127,7 @@ function vToday(){
  const A=S.active;
  if(!A){
   let h='<h1>오늘의 운동</h1><p class="sub">루틴을 골라 시작하세요.</p>';
+  h+=recCards();
   if(!S.routines.length)h+='<div class="card">아직 루틴이 없어요. 루틴 탭에서 먼저 만들어 보세요.</div>';
   S.routines.forEach((r,i)=>h+=`<div class="card"><h2>${esc(r.name)}</h2><p class="sub">${r.ex.map(x=>esc(x.n)).join(', ')}</p><button data-a="start" data-i="${i}">시작하기</button></div>`);
   return h+'<div class="card"><h2>빈 루틴</h2><p class="sub">운동을 직접 골라 바로 시작해요.</p><button data-a="blank">빈 루틴으로 시작</button></div>'+bwCard();
@@ -139,16 +147,41 @@ function vToday(){
 function vRoutine(){
  if(edit){
   let h=`<h1>${edit.id?'루틴 편집':'새 루틴'}</h1><div class="card"><label>루틴 이름<input data-f="rn" value="${esc(edit.name)}"></label>`;
-  edit.ex.forEach((x,j)=>h+=`<div class="ex"><label>운동 이름<input data-f="en" data-j="${j}" value="${esc(x.n)}"></label><div class="g3">${stp(j,'s','세트',x.s,'es')}${stp(j,'r','횟수',x.r,'er')}${stp(j,'w','kg',x.w,'ew')}</div><div class="row"><button class="ghost" data-a="rdel" data-j="${j}">이 운동 삭제</button></div></div>`);
+  edit.ex.forEach((x,j)=>h+=`<div class="ex"><div class="edit-preview" data-preview="${esc(x.n)}">${exercisePreview(x.n)}</div><label>운동 이름<input data-f="en" data-j="${j}" value="${esc(x.n)}"></label><div class="g3">${stp(j,'s','세트',x.s,'es')}${stp(j,'r','횟수',x.r,'er')}${stp(j,'w','kg',x.w,'ew')}</div><div class="row"><button class="ghost" data-a="rdel" data-j="${j}">이 운동 삭제</button></div></div>`);
   return h+'<div class="row"><button class="ghost" data-a="radd">운동 추가</button></div></div><div class="row"><button data-a="rsave">루틴 저장</button><button class="ghost" data-a="rcancel">취소</button></div>';
  }
  let h='<h1>루틴</h1><p class="sub">자주 하는 운동을 루틴으로 저장해 두세요.</p>';
+ h+=recCards();
  S.routines.forEach((r,i)=>h+=`<div class="card"><h2>${esc(r.name)}</h2><p class="sub">${r.ex.map(x=>`${esc(x.n)} ${x.s}×${x.r}`).join(', ')}</p><div class="row"><button class="ghost" data-a="redit" data-i="${i}">편집</button><button class="ghost" data-a="rremove" data-i="${i}">삭제</button></div></div>`);
  return h+'<button data-a="rnew">새 루틴 만들기</button>';
 }
 
-const WD={'등 운동':20,'가슴 운동':30,'하체 운동':40,'어깨 운동':10,'팔 운동':10};
+const WD={'복근 운동':0,'등 운동':20,'가슴 운동':30,'하체 운동':40,'어깨 운동':10,'팔 운동':10};
 const EX={'등 운동':['풀업(턱걸이)','친업(언더그립 턱걸이)','랫 풀다운','비하인드 넥 풀다운','클로즈 그립 / V바 풀다운','스트레이트 암 풀다운(케이블 푸시다운)','풀오버(덤벨·케이블·머신)','바벨 로우(펜들레이 로우·벤트오버 로우)','덤벨 로우(원암 덤벨 로우·체스트 서포티드 로우)','시티드 케이블 로우','T바 로우','인버티드 로우(바디웨이트 로우)','머신 로우','페이스 풀','리어 델트 플라이(덤벨·머신·케이블)','슈러그(바벨·덤벨·머신·케이블)','컨벤셔널 데드리프트','랙 풀(블록 풀)','백 익스텐션(하이퍼 익스텐션)'],'가슴 운동':['바벨 벤치 프레스','인클라인 바벨 / 덤벨 프레스','디클라인 바벨 / 덤벨 프레스','덤벨 벤치 프레스','체스트 프레스 머신','딥스(체스트 딥스)','푸쉬업(팔굽혀펴기)','덤벨 플라이','인클라인 덤벨 플라이','케이블 크로스오버(하이·미드·로우)','펙 덱 플라이(버터플라이 머신)'],'하체 운동':['바벨 백 스쿼트(하이바·로우바)','프론트 스쿼트','고블릿 스쿼트','핵 스쿼트 머신','레그 프레스','레그 익스텐션','스플릿 스쿼트 / 불가리안 스플릿 스쿼트','런지(포워드·리버스·워킹 런지)','스텝업','월 싯(Wall Sit)','루마니안 데드리프트(RDL · 바벨/덤벨)','스티프 레그 데드리프트(SLDL)','스모 데드리프트','라잉 레그 컬','시티드 레그 컬','스탠딩 레그 컬','노르딕 햄스트링 컬','굿모닝 엑서사이즈','힙 쓰러스트(바벨·머신)','글루트 브릿지','케이블 킥백 / 글루트 머신','힙 어브덕션 머신(사이드 레그 레이즈·밴드 워크)','힙 어덕션 머신','케틀벨 스윙','스탠딩 카프 레이즈(머신·스미스머신·덤벨)','시티드 카프 레이즈','레그 프레스 카프 레이즈'],'어깨 운동':['바벨 오버헤드 프레스(밀리터리 프레스)','덤벨 숄더 프레스','아놀드 프레스','숄더 프레스 머신','사이드 레터럴 레이즈(덤벨·케이블·머신)','프론트 레이즈(덤벨·바벨·플레이트)','벤트오버 레터럴 레이즈','업라이트 로우'],'팔 운동':['바벨 컬','덤벨 컬','해머 컬','인클라인 덤벨 컬','프리처 컬(스콧 컬)','케이블 컬','컨센트레이션 컬','라잉 트라이셉스 익스텐션(스컬 크러셔)','트라이셉스 푸시다운(케이블)','오버헤드 트라이셉스 익스텐션(덤벨·케이블)','클로즈 그립 벤치 프레스','벤치 딥스(트라이셉스 딥스)','덤벨 킥백','리스트 컬','리버스 컬']};
+// Daily rotation within curated movement pools, using the existing catalog.
+function dailyRoutines(){
+ const d=new Date(), day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
+ const cats=Object.keys(EX);
+ const choose=(c,ids,offset=0)=>{
+  const i=ids[((day+offset)%ids.length+ids.length)%ids.length], n=EX[cats[c]][i];
+  const previous=[...S.logs].reverse().flatMap(l=>l.ex||[]).find(x=>x.n===n);
+  return {n,s:3,r:10,w:previous?previous.w:0};
+ };
+ const chest=o=>choose(1,[0,1,3,4,6],o);
+ const pull=o=>choose(0,[0,2,4,8,9,12],o);
+ const quad=o=>choose(2,[0,1,2,3,4,6,7,8],o);
+ const ham=o=>choose(2,[13,14,15],o);
+ const glute=o=>choose(2,[18,19,20],o);
+ const shoulder=o=>choose(3,[0,1,2,3,4],o);
+ const core=()=>({n:'행잉 레그레이즈',s:3,r:20,w:0});
+ return [
+ {name:'추천 전신 루틴',desc:'가슴 · 등 · 하체 · 어깨 · 복근',ex:[chest(0),pull(1),quad(2),ham(0),shoulder(3),core()]},
+ {name:'추천 앞판 루틴',desc:'가슴 · 전면/측면 어깨 · 이두 · 앞벅지',ex:[chest(2),quad(1),shoulder(1),choose(2,[5,8,9],1),choose(4,[0,1,2,3,4,5,6],2),core()]},
+ {name:'추천 뒷판 루틴',desc:'등 · 후면 어깨 · 삼두 · 뒷벅지 · 엉덩이',ex:[pull(3),glute(1),ham(2),choose(0,[13,14],1),choose(4,[7,8,9,11,12],1),core()]}
+ ];
+}
+function recCards(){return '<div class="section-label">오늘의 추천 <small>매일 새로운 조합</small></div>'+dailyRoutines().map((r,i)=>`<div class="card rec-card"><span class="rec-tag">0${i+1} / DAILY</span><h2>${r.name}</h2><p class="sub">${r.desc}</p><div class="rec-list">${r.ex.map(x=>`<div><span>${esc(x.n)}</span><small>${x.s} × ${x.r}${x.w?' · '+x.w+'kg':''}</small></div>`).join('')}</div><div class="row"><button data-a="recstart" data-i="${i}">시작하기</button><button class="ghost" data-a="recsave" data-i="${i}">내 루틴으로 저장</button></div></div>`).join('')+'<div class="section-label">내 루틴</div>'}
+function begin(r){S.active={t0:Date.now(),name:r.name,ex:r.ex.map(x=>({n:x.n,sets:Array.from({length:x.s},()=>({w:x.w,r:x.r,d:0}))}))};tab='today'}
 function addEx(n,w=10){if(pick==='edit'&&edit)edit.ex.push({n,s:3,r:15,w});else if(S.active)S.active.ex.push({n,sets:Array.from({length:3},()=>({w,r:15,d:0}))});pick=null;pickQ=''}
 function stp(j,k,lb,v,f){return `<div><small class="lb">${lb}</small><div class="stp sm"><button data-a="estp" data-j="${j}" data-k="${k}" data-d="-1" aria-label="${lb} 줄이기">−</button><input type="number" inputmode="${k==='w'?'decimal':'numeric'}" data-f="${f}" data-j="${j}" value="${v}" aria-label="${lb}"><button data-a="estp" data-j="${j}" data-k="${k}" data-d="1" aria-label="${lb} 늘리기">+</button></div></div>`}
 function cardioCard(A){const C=A.cardio=A.cardio||{k:'천국의 계단',m:0};
@@ -161,10 +194,16 @@ const PHOTO_NAMES=[
 ['Barbell Squat','Front Barbell Squat','Goblet Squat','Hack Squat','Leg Press','Leg Extensions','Split Squats|Dumbbell One-Legged Split Squat','Dumbbell Lunges','Dumbbell Step Ups','Wall Sit','Romanian Deadlift','Stiff-Legged Barbell Deadlift','Sumo Deadlift','Lying Leg Curls','Seated Leg Curl','Standing Leg Curl','Natural Glute Ham Raise','Good Morning','Barbell Hip Thrust','Glute Bridge','One-Legged Cable Kickback','Thigh Abductor','Thigh Adductor','One-Arm Kettlebell Swings|Kettlebell Swing','Standing Calf Raises','Seated Calf Raise','Calf Press On The Leg Press Machine'],
 ['Standing Military Press','Dumbbell Shoulder Press','Arnold Dumbbell Press','Machine Shoulder (Military) Press','Side Lateral Raise','Front Dumbbell Raise','Seated Bent-Over Rear Delt Raise','Upright Barbell Row'],
 ['Barbell Curl','Dumbbell Bicep Curl','Hammer Curls','Incline Dumbbell Curl','Preacher Curl','Standing Biceps Cable Curl','Concentration Curls','Lying Triceps Press','Triceps Pushdown','Standing Dumbbell Triceps Extension','Close-Grip Barbell Bench Press','Bench Dips','Tricep Dumbbell Kickback','Palms-Up Barbell Wrist Curl Over A Bench','Reverse Barbell Curl']];
+EX['복근 운동']=['행잉 레그레이즈'];PHOTO_NAMES.push(['Hanging Leg Raise|Hanging Leg Raises']);
 let photoDB=null,photoLoading=false,photoFailed=false;
 const normPhoto=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
-function photoPath(c,i){if(!photoDB)return '';const aliases=PHOTO_NAMES[c][i].split('|').map(normPhoto);const hit=photoDB.find(x=>aliases.includes(normPhoto(x.name))||aliases.includes(normPhoto(x.id||'')));return hit?.images?.[0]?PHOTO_ROOT+'exercises/'+hit.images[0].split('/').map(encodeURIComponent).join('/'):''}
-function loadPhotos(){if(photoDB||photoLoading||photoFailed)return;photoLoading=true;fetch(PHOTO_ROOT+'dist/exercises.json').then(r=>{if(!r.ok)throw Error('HTTP');return r.json()}).then(d=>{if(!Array.isArray(d))throw Error('data');photoDB=d}).catch(()=>{photoFailed=true}).finally(()=>{photoLoading=false;if(pick){const old=document.querySelector('.pk');const top=old?.scrollTop||0;const list=document.querySelector('.xl');if(list)list.innerHTML=photoChoices();const note=document.querySelector('.photo-note');if(note)note.innerHTML=photoNote();if(old)old.scrollTop=top}})}
+function photoPath(c,i){if(!photoDB||!PHOTO_NAMES[c]?.[i])return '';const aliases=PHOTO_NAMES[c][i].split('|').map(normPhoto);const hit=photoDB.find(x=>aliases.includes(normPhoto(x.name))||aliases.includes(normPhoto(x.id||'')));return hit?.images?.[0]?PHOTO_ROOT+'exercises/'+hit.images[0].split('/').map(encodeURIComponent).join('/'):''}
+function exercisePreview(n){
+ const cats=Object.keys(EX);let url='';
+ for(let c=0;c<cats.length;c++){const i=EX[cats[c]].indexOf(n);if(i>=0){url=photoPath(c,i);break}}
+ return `<div class="exercise-choice">${url?`<img class="exercise-thumb" src="${esc(url)}" alt="${esc(n)}" data-photo="${esc(url)}" loading="lazy" onerror="this.outerHTML='<span class=&quot;exercise-fallback&quot;>사진 없음</span>'">`:`<span class="exercise-fallback">${photoLoading?'불러오는 중':'사진 없음'}</span>`}<div class="exercise-info"><b>${esc(n)}</b><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(n+' 운동 자세')}" target="_blank" rel="noopener noreferrer">▶ 운동 영상 검색</a></div></div>`;
+}
+function loadPhotos(){if(photoDB||photoLoading||photoFailed)return;photoLoading=true;fetch(PHOTO_ROOT+'dist/exercises.json').then(r=>{if(!r.ok)throw Error('HTTP');return r.json()}).then(d=>{if(!Array.isArray(d))throw Error('data');photoDB=d}).catch(()=>{photoFailed=true}).finally(()=>{photoLoading=false;document.querySelectorAll('[data-preview]').forEach(el=>el.innerHTML=exercisePreview(el.dataset.preview));if(pick){const old=document.querySelector('.pk');const top=old?.scrollTop||0;const list=document.querySelector('.xl');if(list)list.innerHTML=photoChoices();const note=document.querySelector('.photo-note');if(note)note.innerHTML=photoNote();if(old)old.scrollTop=top}})}
 function photoNote(){return (photoFailed?'사진 자료를 불러오지 못했어요. 영상 검색은 사용할 수 있어요.':photoDB?'사진은 대표 동작이며 기구별 자세는 다를 수 있어요.':'운동 사진을 불러오는 중이에요.')+' · <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer">사진 출처</a>'}
 function photoChoices(){return EX[Object.keys(EX)[pickC]].map((n,i)=>{const url=photoPath(pickC,i),q=encodeURIComponent(n+' 운동 자세');return `<div class="exercise-choice">${url?`<img class="exercise-thumb" src="${esc(url)}" alt="${esc(n)} 대표 동작" loading="lazy" data-photo="${esc(url)}" onerror="this.outerHTML='<span class=&quot;exercise-fallback&quot;>사진 없음</span>'">`:`<span class="exercise-fallback">${photoLoading?'불러오는 중':'사진 없음'}</span>`}<div class="exercise-info"><button class="ghost" data-a="pk" data-c="${pickC}" data-x="${i}">${esc(n)}</button><a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener noreferrer">▶ 운동 영상 검색</a></div></div>`}).join('')}
 
@@ -226,7 +265,7 @@ $('#app').oninput=e=>{
  if(f==='pq')pickQ=v;
  if(f==='cmin')S.active.cardio.m=+v||0;
  if(f==='rn')edit.name=v;
- if(f==='en')edit.ex[j].n=v;
+ if(f==='en'){edit.ex[j].n=v;const el=t.closest('.ex').querySelector('[data-preview]');el.dataset.preview=v;el.innerHTML=exercisePreview(v)}
  if(f==='es')edit.ex[j].s=+v||1;
  if(f==='er')edit.ex[j].r=+v||0;
  if(f==='ew')edit.ex[j].w=+v||0;
@@ -236,7 +275,9 @@ $('#app').oninput=e=>{
 $('#app').onclick=e=>{
  const photo=e.target.closest('[data-photo]');if(photo){window.open(photo.dataset.photo,'_blank','noopener,noreferrer');return} const b=e.target.closest('[data-a]');if(!b)return;
  const a=b.dataset.a,i=+b.dataset.i,j=+b.dataset.j,A=S.active;
- if(a==='start'){const r=S.routines[i];S.active={t0:Date.now(),name:r.name,ex:r.ex.map(x=>({n:x.n,sets:Array.from({length:x.s},()=>({w:x.w,r:x.r,d:0}))}))}}
+ if(a==='recstart'){begin(dailyRoutines()[i]);window.scrollTo(0,0)}
+ else if(a==='recsave'){const r=dailyRoutines()[i];S.routines.push({id:Date.now(),name:r.name,ex:r.ex});b.textContent='저장 완료';save();setTimeout(()=>view(true),500);return}
+ else if(a==='start'){const r=S.routines[i];S.active={t0:Date.now(),name:r.name,ex:r.ex.map(x=>({n:x.n,sets:Array.from({length:x.s},()=>({w:x.w,r:x.r,d:0}))}))}}
  else if(a==='blank'){S.active={t0:Date.now(),name:'자유 운동',ex:[],cardio:{k:'천국의 계단',m:0}}}
  else if(a==='tog'){const s=A.ex[i].sets[j];s.d=s.d?0:1;if(s.d&&(S.rest??60))rest(S.rest??60)}
  else if(a==='delset'){const x=A.ex[i].sets;if(x.length>1)x.pop()}
@@ -294,6 +335,9 @@ function curVal(t){const f=t.dataset.f,i=+t.dataset.i,j=+t.dataset.j;
 $('#app').addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('.stp input'))t.value=''});
 $('#app').addEventListener('focusout',e=>{const t=e.target;if(t.matches&&t.matches('.stp input')&&t.value==='')t.value=curVal(t)});
 view();
+let lastDaily=dk(Date.now());
+function refreshDaily(){const now=dk(Date.now());if(now!==lastDaily){lastDaily=now;if(!S.active&&!edit&&!pick&&!done)view(true)}}
+setInterval(refreshDaily,30000);document.addEventListener('visibilitychange',refreshDaily);
 </script>
 </body>
 </html>
