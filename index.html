@@ -97,6 +97,9 @@ nav button.on{color:var(--ac);font-weight:700}
 :root[data-theme="dark"]{--bg:#0c1220;--sf:#151f30;--tx:#edf2ff;--mu:#9caac1;--ac:#91a8ff;--ln:#29364b}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1220;--sf:#151f30;--tx:#edf2ff;--mu:#9caac1;--ac:#91a8ff;--ln:#29364b}}
 body{font-size:15px}main{padding:26px 16px}h1{font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:29px;letter-spacing:-1.5px;margin-bottom:8px}.card{border-radius:20px;padding:17px;box-shadow:0 4px 18px #00000008}.card h2,.pop h2{font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:19px;letter-spacing:-.6px}button{border-radius:12px;font-weight:700;font-size:14px}.sub{font-size:13px}nav{box-shadow:0 -5px 24px #00000012}nav button.on{background:color-mix(in srgb,var(--ac) 10%,transparent)}.section-label{display:flex;align-items:center;justify-content:space-between;font-weight:700;margin:22px 2px 10px}.section-label small{font-weight:400;color:var(--mu)}.rec-card{border-color:#b58b554d;background:linear-gradient(135deg,#b58b5512,transparent 65%),var(--sf)}.rec-tag{display:inline-block;color:#b9823e;font-size:11px;font-weight:700;letter-spacing:1.5px;margin-bottom:8px}.rec-list{margin:12px 0}.rec-list>div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln);font-size:13px}.rec-list small{white-space:nowrap;color:var(--mu)}.rec-card .row button{flex:1}.edit-preview{margin-bottom:10px}.exercise-choice{border-radius:14px}.exercise-info b{font-size:14px}.pk{max-width:460px}.stp button{flex-shrink:0}.set{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) 44px}
+
+.memo-field{display:block;margin-top:12px}.memo-field textarea{display:block;width:100%;min-height:76px;resize:vertical;margin-top:5px;padding:10px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit;font-size:14px}.exercise-memo{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:10px;padding:10px;margin:8px 0;color:var(--mu);font-size:13px}.search-label{display:block;margin:8px 0 4px}.search-count{font-size:12px;color:var(--mu);margin:6px 0}.pk .cu button{flex-shrink:0}.search-empty{padding:18px 4px;color:var(--mu);font-size:14px}
+ .pick-item{border:1px solid var(--ln);border-radius:13px;overflow:hidden}.xl .pick-name{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;border-radius:0;padding:12px}.pick-indicator{color:var(--ac);white-space:nowrap;font-size:13px}.pick-detail{padding:10px;border-top:1px solid var(--ln)}.pick-detail>button{margin-top:10px;width:100%;text-align:center}.pick-detail .exercise-choice{border:0}.pick-detail .exercise-thumb{width:110px;height:110px;object-fit:contain}.pick-name[aria-expanded="true"]{background:var(--bg)}
 </style>
 </head>
 <body>
@@ -116,7 +119,7 @@ if(!S.routineResetV3){S.routines=[];S.routineResetV3=1;save()}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const $=s=>document.querySelector(s);
-let tab='today',edit=null,timer=0,tInt=null,adding=false,newEx='',ac=null,done=null,delMode=false,cy=new Date().getFullYear(),cm=new Date().getMonth(),csel='',pick=null,pickQ='',pickC=0;
+let tab='today',edit=null,timer=0,tInt=null,adding=false,newEx='',ac=null,done=null,delMode=false,cy=new Date().getFullYear(),cm=new Date().getMonth(),csel='',pick=null,pickQ='',pickC=0,expandedExercise=null;
 
 function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();[0,0.3].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.frequency.value=880;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(0.25,s);g.gain.exponentialRampToValueAtTime(0.001,s+0.22);o.start(s);o.stop(s+0.25)})}catch(e){}}
 function rest(n){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}clearInterval(tInt);timer=n;tInt=setInterval(()=>{timer--;if(timer<=0){timer=0;clearInterval(tInt);beep();try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}}upd()},1000);upd()}
@@ -133,7 +136,7 @@ function vToday(){
  }
  let h=`<div id="restbar" class="rest" hidden><span>휴식</span><b id="rest"></b><button data-a="skip">건너뛰기</button></div><h1>${esc(A.name)}</h1><p class="sub">세트를 마치면 체크하세요. 아래에서 휴식 시간을 고를 수 있어요.</p><div class="chips" role="group" aria-label="휴식 시간">${[0,30,60,90,120,180,300].map(n=>`<button data-a="rs" data-n="${n}" class="${(S.rest??60)===n?'on':''}">${n?(n<60?n+'초':n%60?Math.floor(n/60)+'분 '+n%60+'초':n/60+'분'):'휴식 없음'}</button>`).join('')}</div>`;
  A.ex.forEach((x,i)=>{
-  h+=`<div class="card"><div class="hd"><h2>${esc(x.n)}</h2>${delMode?`<button class="ghost" data-a="exrm" data-i="${i}" aria-label="${esc(x.n)} 삭제">삭제</button>`:''}</div><div class="set head"><span></span><span>kg</span><span>횟수</span><span></span></div>`;
+  h+=`<div class="card"><div class="hd"><h2>${esc(x.n)}</h2>${delMode?`<button class="ghost" data-a="exrm" data-i="${i}" aria-label="${esc(x.n)} 삭제">삭제</button>`:''}</div>${x.memo?`<div class="exercise-memo">📝 ${esc(x.memo)}</div>`:''}<div class="set head"><span></span><span>kg</span><span>횟수</span><span></span></div>`;
   h+=x.sets.map((s,j)=>`<div class="set"><span>${j+1}세트</span><div class="stp"><button data-a="wd" data-i="${i}" data-j="${j}" aria-label="무게 1kg 줄이기">−</button><input type="number" inputmode="decimal" data-f="aw" data-i="${i}" data-j="${j}" value="${s.w}" aria-label="무게 kg"><button data-a="wu" data-i="${i}" data-j="${j}" aria-label="무게 1kg 늘리기">+</button></div><div class="stp"><button data-a="rd" data-i="${i}" data-j="${j}" aria-label="횟수 줄이기">−</button><input type="number" inputmode="numeric" data-f="ar" data-i="${i}" data-j="${j}" value="${s.r}" aria-label="횟수"><button data-a="ru" data-i="${i}" data-j="${j}" aria-label="횟수 늘리기">+</button></div><button class="chk${s.d?' on':''}" data-a="tog" data-i="${i}" data-j="${j}" aria-label="세트 완료">✓</button></div>`).join('');
   h+=`<div class="row"><button class="ghost" data-a="addset" data-i="${i}">세트 추가</button><button class="ghost" data-a="delset" data-i="${i}">세트 삭제</button></div></div>`;
  });
@@ -147,7 +150,7 @@ function vRoutine(){
  if(edit){
   loadPhotos();
   let h=`<h1>${edit.id?'루틴 편집':'새 루틴'}</h1><div class="card"><label>루틴 이름<input data-f="rn" value="${esc(edit.name)}"></label>`;
-  edit.ex.forEach((x,j)=>h+=`<div class="ex"><div class="edit-preview" data-preview="${esc(x.n)}">${exercisePreview(x.n)}</div><label>운동 이름<input data-f="en" data-j="${j}" value="${esc(x.n)}"></label><div class="g3">${stp(j,'s','세트',x.s,'es')}${stp(j,'r','횟수',x.r,'er')}${stp(j,'w','kg',x.w,'ew')}</div><div class="row"><button class="ghost" data-a="rdel" data-j="${j}">이 운동 삭제</button></div></div>`);
+  edit.ex.forEach((x,j)=>h+=`<div class="ex"><div class="edit-preview" data-preview="${esc(x.n)}">${exercisePreview(x.n)}</div><label>운동 이름<input data-f="en" data-j="${j}" value="${esc(x.n)}"></label><div class="g3">${stp(j,'s','세트',x.s,'es')}${stp(j,'r','횟수',x.r,'er')}${stp(j,'w','kg',x.w,'ew')}</div><label class="memo-field">운동 메모<textarea data-f="em" data-j="${j}" placeholder="예: 허리 중립 유지, 의자 높이 4단계">${esc(x.memo||'')}</textarea></label><div class="row"><button class="ghost" data-a="rdel" data-j="${j}">이 운동 삭제</button></div></div>`);
   return h+'<div class="row"><button class="ghost" data-a="radd">운동 추가</button></div></div><div class="row"><button data-a="rsave">루틴 저장</button><button class="ghost" data-a="rcancel">취소</button></div>';
  }
  let h='<h1>루틴</h1><p class="sub">자주 하는 운동을 루틴으로 저장해 두세요.</p>';
@@ -181,7 +184,7 @@ function dailyRoutines(){
  ];
 }
 function recCards(){return '<div class="section-label">오늘의 추천 <small>매일 새로운 조합</small></div>'+dailyRoutines().map((r,i)=>`<div class="card rec-card"><span class="rec-tag">0${i+1} / DAILY</span><h2>${r.name}</h2><p class="sub">${r.desc}</p><div class="rec-list">${r.ex.map(x=>`<div><span>${esc(x.n)}</span><small>${x.s} × ${x.r}${x.w?' · '+x.w+'kg':''}</small></div>`).join('')}</div><div class="row"><button data-a="recstart" data-i="${i}">시작하기</button><button class="ghost" data-a="recsave" data-i="${i}">내 루틴으로 저장</button></div></div>`).join('')+'<div class="section-label">내 루틴</div>'}
-function begin(r){S.active={t0:Date.now(),name:r.name,ex:r.ex.map(x=>({n:x.n,sets:Array.from({length:x.s},()=>({w:x.w,r:x.r,d:0}))}))};tab='today'}
+function begin(r){S.active={t0:Date.now(),name:r.name,ex:r.ex.map(x=>({n:x.n,memo:x.memo||'',sets:Array.from({length:x.s},()=>({w:x.w,r:x.r,d:0}))}))};tab='today'}
 function addEx(n,w=10){if(pick==='edit'&&edit)edit.ex.push({n,s:3,r:15,w});else if(S.active)S.active.ex.push({n,sets:Array.from({length:3},()=>({w,r:15,d:0}))});pick=null;pickQ=''}
 function stp(j,k,lb,v,f){return `<div><small class="lb">${lb}</small><div class="stp sm"><button data-a="estp" data-j="${j}" data-k="${k}" data-d="-1" aria-label="${lb} 줄이기">−</button><input type="number" inputmode="${k==='w'?'decimal':'numeric'}" data-f="${f}" data-j="${j}" value="${v}" aria-label="${lb}"><button data-a="estp" data-j="${j}" data-k="${k}" data-d="1" aria-label="${lb} 늘리기">+</button></div></div>`}
 function cardioCard(A){const C=A.cardio=A.cardio||{k:'천국의 계단',m:0};
@@ -205,12 +208,15 @@ function exercisePreview(n){
 }
 function loadPhotos(){if(photoDB||photoLoading||photoFailed)return;photoLoading=true;fetch(PHOTO_ROOT+'dist/exercises.json').then(r=>{if(!r.ok)throw Error('HTTP');return r.json()}).then(d=>{if(!Array.isArray(d))throw Error('data');photoDB=d}).catch(()=>{photoFailed=true}).finally(()=>{photoLoading=false;document.querySelectorAll('[data-preview]').forEach(el=>el.innerHTML=exercisePreview(el.dataset.preview));if(pick){const old=document.querySelector('.pk');const top=old?.scrollTop||0;const list=document.querySelector('.xl');if(list)list.innerHTML=photoChoices();const note=document.querySelector('.photo-note');if(note)note.innerHTML=photoNote();if(old)old.scrollTop=top}})}
 function photoNote(){return (photoFailed?'사진 자료를 불러오지 못했어요. 영상 검색은 사용할 수 있어요.':photoDB?'사진은 대표 동작이며 기구별 자세는 다를 수 있어요.':'운동 사진을 불러오는 중이에요.')+' · <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer">사진 출처</a>'}
-function photoChoices(){return EX[Object.keys(EX)[pickC]].map((n,i)=>{const url=photoPath(pickC,i),q=encodeURIComponent(n+' 운동 자세');return `<div class="exercise-choice">${url?`<img class="exercise-thumb" src="${esc(url)}" alt="${esc(n)} 대표 동작" loading="lazy" data-photo="${esc(url)}" onerror="this.outerHTML='<span class=&quot;exercise-fallback&quot;>사진 없음</span>'">`:`<span class="exercise-fallback">${photoLoading?'불러오는 중':'사진 없음'}</span>`}<div class="exercise-info"><button class="ghost" data-a="pk" data-c="${pickC}" data-x="${i}">${esc(n)}</button><a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener noreferrer">▶ 운동 영상 검색</a></div></div>`}).join('')}
+const searchNorm=s=>String(s).normalize('NFKC').toLowerCase().replace(/[^a-z0-9가-힣]/g,'');
+function searchRows(){const q=searchNorm(pickQ);return Object.entries(EX).flatMap(([cat,names],c)=>names.map((n,i)=>({n,c,i,cat}))).filter(x=>q?[x.n,x.cat,PHOTO_NAMES[x.c]?.[x.i]||''].some(v=>searchNorm(v).includes(q)):x.c===pickC)}
+function refreshSearch(){const list=document.querySelector('.xl');if(list)list.innerHTML=photoChoices();const count=document.querySelector('.search-count');if(count)count.textContent=(pickQ.trim()?'전체 부위 검색 · ':'')+searchRows().length+'개 운동';document.querySelectorAll('[data-a="pcat"]').forEach(b=>b.classList.toggle('on',!pickQ.trim()&&+b.dataset.c===pickC));}
+function photoChoices(){const rows=searchRows();return rows.length?rows.map(({n,c,i})=>{const open=expandedExercise===`${c}:${i}`;return `<div class="pick-item"><button class="ghost pick-name" data-a="pk" data-c="${c}" data-x="${i}" aria-expanded="${open}"><span>${esc(n)}</span><span class="pick-indicator">${open?'＋ 추가':'⌄'}</span></button>${open?`<div class="pick-detail">${exercisePreview(n)}<button data-a="pk" data-c="${c}" data-x="${i}">＋ 이 운동 추가</button></div>`:''}</div>`}).join(''):'<div class="search-empty">검색 결과가 없어요. 다른 검색어를 입력하거나 직접 추가하세요.</div>'}
 
 function vPick(){
  loadPhotos();
- let h=`<div class="ov" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="pop pk"><div class="hd"><h2 id="pt">운동 선택</h2><button class="ghost" data-a="pcl">닫기</button></div><div class="cu"><input data-f="pq" value="${esc(pickQ)}" placeholder="목록에 없으면 직접 입력" aria-label="운동 이름 직접 입력"><button data-a="pc">추가</button></div>`;
- const cs=Object.keys(EX);h+=`<div class="chips" role="group" aria-label="카테고리">${cs.map((c,ci)=>`<button data-a="pcat" data-c="${ci}" class="${ci===pickC?'on':''}">${c.replace(' 운동','')}</button>`).join('')}</div><p class="photo-note">${photoNote()}</p><div class="xl">${photoChoices()}</div>`;
+ let h=`<div class="ov" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="pop pk"><div class="hd"><h2 id="pt">운동 선택</h2><button class="ghost" data-a="pcl">닫기</button></div><label class="search-label" for="exercise-search">운동 이름 검색 (전체 부위)</label><div class="cu"><input id="exercise-search" type="search" data-f="pq" value="${esc(pickQ)}" placeholder="예: 벤치프레스, 스쿼트" aria-label="운동 이름 검색"><button data-a="pc">직접 추가</button></div>`;
+ const cs=Object.keys(EX);h+=`<div class="chips" role="group" aria-label="카테고리">${cs.map((c,ci)=>`<button data-a="pcat" data-c="${ci}" class="${!pickQ.trim()&&ci===pickC?'on':''}">${c.replace(' 운동','')}</button>`).join('')}</div><p class="photo-note">${photoNote()}</p><p class="sub">운동 이름을 한 번 누르면 자세히 보기, 다시 누르면 추가됩니다.</p><p class="search-count">${pickQ.trim()?'전체 부위 검색 · ':''}${searchRows().length}개 운동</p><div class="xl">${photoChoices()}</div>`;
  return h+'</div></div>';
 }
 function dk(d){const x=new Date(d);return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate()}
@@ -262,7 +268,8 @@ $('#app').oninput=e=>{
  if(f==='aw')S.active.ex[i].sets[j].w=+v||0;
  if(f==='ar')S.active.ex[i].sets[j].r=+v||0;
  if(f==='an')newEx=v;
- if(f==='pq')pickQ=v;
+ if(f==='pq'){expandedExercise=null;pickQ=v;refreshSearch();return}
+ if(f==='em')edit.ex[j].memo=v;
  if(f==='cmin')S.active.cardio.m=+v||0;
  if(f==='rn')edit.name=v;
  if(f==='en'){edit.ex[j].n=v;const el=t.closest('.ex').querySelector('[data-preview]');el.dataset.preview=v;el.innerHTML=exercisePreview(v)}
@@ -277,7 +284,7 @@ $('#app').onclick=e=>{
  const a=b.dataset.a,i=+b.dataset.i,j=+b.dataset.j,A=S.active;
  if(a==='recstart'){begin(dailyRoutines()[i]);window.scrollTo(0,0)}
  else if(a==='recsave'){const r=dailyRoutines()[i];S.routines.push({id:Date.now(),name:r.name,ex:r.ex});b.textContent='저장 완료';save();setTimeout(()=>view(true),500);return}
- else if(a==='start'){const r=S.routines[i];S.active={t0:Date.now(),name:r.name,ex:r.ex.map(x=>({n:x.n,sets:Array.from({length:x.s},()=>({w:x.w,r:x.r,d:0}))}))}}
+ else if(a==='start'){const r=S.routines[i];S.active={t0:Date.now(),name:r.name,ex:r.ex.map(x=>({n:x.n,memo:x.memo||'',sets:Array.from({length:x.s},()=>({w:x.w,r:x.r,d:0}))}))}}
  else if(a==='blank'){S.active={t0:Date.now(),name:'자유 운동',ex:[],cardio:{k:'천국의 계단',m:0}}}
  else if(a==='tog'){const s=A.ex[i].sets[j];s.d=s.d?0:1;if(s.d&&(S.rest??60))rest(S.rest??60)}
  else if(a==='delset'){const x=A.ex[i].sets;if(x.length>1)x.pop()}
@@ -290,28 +297,28 @@ $('#app').onclick=e=>{
  else if(a==='cprev'){cm--;if(cm<0){cm=11;cy--}}
  else if(a==='cnext'){cm++;if(cm>11){cm=0;cy++}}
  else if(a==='cday'){csel=b.dataset.k}
- else if(a==='pcat'){pickC=+b.dataset.c}
+ else if(a==='pcat'){expandedExercise=null;pickC=+b.dataset.c;pickQ=''}
  else if(a==='ck'){A.cardio.k=b.dataset.k}
  else if(a==='cm'){A.cardio.m=Math.max(0,(+A.cardio.m||0)+(+b.dataset.d))}
- else if(a==='pcl'){pick=null}
- else if(a==='pk'){const c=Object.keys(EX)[+b.dataset.c];addEx(EX[c][+b.dataset.x],WD[c])}
+ else if(a==='pcl'){pick=null;expandedExercise=null}
+ else if(a==='pk'){const key=b.dataset.c+':'+b.dataset.x;if(expandedExercise!==key){expandedExercise=key;refreshSearch();return}const c=Object.keys(EX)[+b.dataset.c];addEx(EX[c][+b.dataset.x],WD[c]);expandedExercise=null}
  else if(a==='pc'){if(pickQ.trim())addEx(pickQ.trim())}
  else if(a==='estp'){const x=edit.ex[j],k=b.dataset.k;x[k]=Math.max(k==='s'?1:0,(+x[k]||0)+(+b.dataset.d))}
  else if(a==='pok'){done=null}
  else if(a==='rs'){S.rest=+b.dataset.n}
  else if(a==='skip'){clearInterval(tInt);timer=0}
- else if(a==='exadd'){pick='today';pickQ=''}
+ else if(a==='exadd'){pick='today';pickQ='';expandedExercise=null}
  else if(a==='exno')adding=false;
  else if(a==='exok'){if(newEx.trim())A.ex.push({n:newEx.trim(),sets:Array.from({length:3},()=>({w:10,r:15,d:0}))});adding=false}
  else if(a==='cancel'){adding=false;delMode=false;S.active=null;clearInterval(tInt);timer=0}
  else if(a==='finish'){
   let vol=0,sets=0;A.ex.forEach(x=>x.sets.forEach(s=>{if(s.d){sets++;vol+=s.w*s.r}}));
-  const cmin=A.cardio?+A.cardio.m||0:0;if(sets||cmin)S.logs.push({d:Date.now(),name:A.name,vol,sets,cardio:cmin?{k:A.cardio.k,m:cmin}:null,ex:A.ex.map(x=>{const d=x.sets.filter(s=>s.d);return d.length?{n:x.n,s:d.length,r:d[d.length-1].r,w:d[d.length-1].w}:null}).filter(Boolean)});
+  const cmin=A.cardio?+A.cardio.m||0:0;if(sets||cmin)S.logs.push({d:Date.now(),name:A.name,vol,sets,cardio:cmin?{k:A.cardio.k,m:cmin}:null,ex:A.ex.map(x=>{const d=x.sets.filter(s=>s.d);return d.length?{n:x.n,memo:x.memo||'',s:d.length,r:d[d.length-1].r,w:d[d.length-1].w}:null}).filter(Boolean)});
   const min=sets?Math.min(180,Math.max(sets*2,Math.round((Date.now()-(A.t0||Date.now()))/60000)-cmin)):0;if(sets||cmin)done={vol,sets,cmin,dur:Math.max(1,Math.round((Date.now()-(A.t0||Date.now()))/60000)),kcal:Math.round((5*min+6*cmin)*(S.bw||70)/60)};adding=false;delMode=false;cy=new Date().getFullYear();cm=new Date().getMonth();csel='';S.active=null;clearInterval(tInt);timer=0;tab=(sets||cmin)?'log':'today';
  }
  else if(a==='rnew')edit={id:0,name:'',ex:[]};
  else if(a==='redit')edit=JSON.parse(JSON.stringify(S.routines[i]));
- else if(a==='radd')pick='edit';
+ else if(a==='radd'){pick='edit';pickQ='';expandedExercise=null}
  else if(a==='rdel')edit.ex.splice(j,1);
  else if(a==='rcancel')edit=null;
  else if(a==='rremove'){if(b.dataset.c){S.routines.splice(i,1)}else{b.dataset.c=1;b.textContent='정말 삭제할까요?';return}}
