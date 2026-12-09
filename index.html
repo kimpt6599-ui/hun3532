@@ -88,6 +88,10 @@ label input{margin-top:2px}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--sf);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px);z-index:12}
 nav button{flex:1;background:transparent;color:var(--mu);border-radius:0;min-height:56px}
 nav button.on{color:var(--ac);font-weight:700}
+
+.xl .exercise-choice{display:flex;gap:10px;align-items:center;border:1px solid var(--ln);border-radius:12px;padding:8px;background:var(--bg)}
+.exercise-thumb{width:100px;height:88px;flex:none;object-fit:contain;background:#fff;border-radius:8px;cursor:zoom-in}
+.exercise-info{flex:1;min-width:0}.exercise-info button{width:100%;padding:6px 8px}.exercise-info a{display:inline-block;color:var(--ac);font-size:13px;padding:6px 0}.exercise-fallback{width:100px;flex:none;font-size:12px;color:var(--mu);text-align:center}.photo-note{font-size:12px;color:var(--mu);margin:8px 0}.photo-note a{color:var(--ac)}
 </style>
 </head>
 <body>
@@ -149,9 +153,25 @@ function addEx(n,w=10){if(pick==='edit'&&edit)edit.ex.push({n,s:3,r:15,w});else 
 function stp(j,k,lb,v,f){return `<div><small class="lb">${lb}</small><div class="stp sm"><button data-a="estp" data-j="${j}" data-k="${k}" data-d="-1" aria-label="${lb} 줄이기">−</button><input type="number" inputmode="${k==='w'?'decimal':'numeric'}" data-f="${f}" data-j="${j}" value="${v}" aria-label="${lb}"><button data-a="estp" data-j="${j}" data-k="${k}" data-d="1" aria-label="${lb} 늘리기">+</button></div></div>`}
 function cardioCard(A){const C=A.cardio=A.cardio||{k:'천국의 계단',m:0};
  return `<div class="card"><h2>유산소</h2><div class="chips" role="group" aria-label="유산소 종류">${['천국의 계단','마이마운틴','런닝머신','사이클','기타'].map(k=>`<button data-a="ck" data-k="${k}" class="${C.k===k?'on':''}">${k}</button>`).join('')}</div><small class="lb">시간(분)</small><div class="stp" style="max-width:240px"><button data-a="cm" data-d="-5" aria-label="5분 줄이기">−</button><input type="number" inputmode="numeric" data-f="cmin" value="${C.m}" aria-label="유산소 시간 분"><button data-a="cm" data-d="5" aria-label="5분 늘리기">+</button></div></div>`}
+
+const PHOTO_ROOT='https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/';
+const PHOTO_NAMES=[
+['Pullups|Pull Ups','Chin-Up|Chin Ups','Wide-Grip Lat Pulldown|Lat Pulldown','Behind Neck Pulldown','Close-Grip Front Lat Pulldown','Straight-Arm Pulldown','Bent-Arm Dumbbell Pullover','Bent Over Barbell Row','One-Arm Dumbbell Row','Seated Cable Rows','Lying T-Bar Row|T-Bar Row','Inverted Row','Machine Row','Face Pull','Reverse Flyes','Barbell Shrug','Barbell Deadlift','Rack Pulls','Hyperextensions (Back Extensions)'],
+['Barbell Bench Press - Medium Grip','Incline Dumbbell Press','Decline Barbell Bench Press','Dumbbell Bench Press','Machine Bench Press','Dips - Chest Version','Pushups','Dumbbell Flyes','Incline Dumbbell Flyes','Cable Crossover','Butterfly'],
+['Barbell Squat','Front Barbell Squat','Goblet Squat','Hack Squat','Leg Press','Leg Extensions','Split Squats|Dumbbell One-Legged Split Squat','Dumbbell Lunges','Dumbbell Step Ups','Wall Sit','Romanian Deadlift','Stiff-Legged Barbell Deadlift','Sumo Deadlift','Lying Leg Curls','Seated Leg Curl','Standing Leg Curl','Natural Glute Ham Raise','Good Morning','Barbell Hip Thrust','Glute Bridge','One-Legged Cable Kickback','Thigh Abductor','Thigh Adductor','One-Arm Kettlebell Swings|Kettlebell Swing','Standing Calf Raises','Seated Calf Raise','Calf Press On The Leg Press Machine'],
+['Standing Military Press','Dumbbell Shoulder Press','Arnold Dumbbell Press','Machine Shoulder (Military) Press','Side Lateral Raise','Front Dumbbell Raise','Seated Bent-Over Rear Delt Raise','Upright Barbell Row'],
+['Barbell Curl','Dumbbell Bicep Curl','Hammer Curls','Incline Dumbbell Curl','Preacher Curl','Standing Biceps Cable Curl','Concentration Curls','Lying Triceps Press','Triceps Pushdown','Standing Dumbbell Triceps Extension','Close-Grip Barbell Bench Press','Bench Dips','Tricep Dumbbell Kickback','Palms-Up Barbell Wrist Curl Over A Bench','Reverse Barbell Curl']];
+let photoDB=null,photoLoading=false,photoFailed=false;
+const normPhoto=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+function photoPath(c,i){if(!photoDB)return '';const aliases=PHOTO_NAMES[c][i].split('|').map(normPhoto);const hit=photoDB.find(x=>aliases.includes(normPhoto(x.name))||aliases.includes(normPhoto(x.id||'')));return hit?.images?.[0]?PHOTO_ROOT+'exercises/'+hit.images[0].split('/').map(encodeURIComponent).join('/'):''}
+function loadPhotos(){if(photoDB||photoLoading||photoFailed)return;photoLoading=true;fetch(PHOTO_ROOT+'dist/exercises.json').then(r=>{if(!r.ok)throw Error('HTTP');return r.json()}).then(d=>{if(!Array.isArray(d))throw Error('data');photoDB=d}).catch(()=>{photoFailed=true}).finally(()=>{photoLoading=false;if(pick){const old=document.querySelector('.pk');const top=old?.scrollTop||0;const list=document.querySelector('.xl');if(list)list.innerHTML=photoChoices();const note=document.querySelector('.photo-note');if(note)note.innerHTML=photoNote();if(old)old.scrollTop=top}})}
+function photoNote(){return (photoFailed?'사진 자료를 불러오지 못했어요. 영상 검색은 사용할 수 있어요.':photoDB?'사진은 대표 동작이며 기구별 자세는 다를 수 있어요.':'운동 사진을 불러오는 중이에요.')+' · <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer">사진 출처</a>'}
+function photoChoices(){return EX[Object.keys(EX)[pickC]].map((n,i)=>{const url=photoPath(pickC,i),q=encodeURIComponent(n+' 운동 자세');return `<div class="exercise-choice">${url?`<img class="exercise-thumb" src="${esc(url)}" alt="${esc(n)} 대표 동작" loading="lazy" data-photo="${esc(url)}" onerror="this.outerHTML='<span class=&quot;exercise-fallback&quot;>사진 없음</span>'">`:`<span class="exercise-fallback">${photoLoading?'불러오는 중':'사진 없음'}</span>`}<div class="exercise-info"><button class="ghost" data-a="pk" data-c="${pickC}" data-x="${i}">${esc(n)}</button><a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener noreferrer">▶ 운동 영상 검색</a></div></div>`}).join('')}
+
 function vPick(){
+ loadPhotos();
  let h=`<div class="ov" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="pop pk"><div class="hd"><h2 id="pt">운동 선택</h2><button class="ghost" data-a="pcl">닫기</button></div><div class="cu"><input data-f="pq" value="${esc(pickQ)}" placeholder="목록에 없으면 직접 입력" aria-label="운동 이름 직접 입력"><button data-a="pc">추가</button></div>`;
- const cs=Object.keys(EX);h+=`<div class="chips" role="group" aria-label="카테고리">${cs.map((c,ci)=>`<button data-a="pcat" data-c="${ci}" class="${ci===pickC?'on':''}">${c.replace(' 운동','')}</button>`).join('')}</div><div class="xl">${EX[cs[pickC]].map((n,xi)=>`<button class="ghost" data-a="pk" data-c="${pickC}" data-x="${xi}">${n}</button>`).join('')}</div>`;
+ const cs=Object.keys(EX);h+=`<div class="chips" role="group" aria-label="카테고리">${cs.map((c,ci)=>`<button data-a="pcat" data-c="${ci}" class="${ci===pickC?'on':''}">${c.replace(' 운동','')}</button>`).join('')}</div><p class="photo-note">${photoNote()}</p><div class="xl">${photoChoices()}</div>`;
  return h+'</div></div>';
 }
 function dk(d){const x=new Date(d);return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate()}
@@ -214,7 +234,7 @@ $('#app').oninput=e=>{
 };
 
 $('#app').onclick=e=>{
- const b=e.target.closest('[data-a]');if(!b)return;
+ const photo=e.target.closest('[data-photo]');if(photo){window.open(photo.dataset.photo,'_blank','noopener,noreferrer');return} const b=e.target.closest('[data-a]');if(!b)return;
  const a=b.dataset.a,i=+b.dataset.i,j=+b.dataset.j,A=S.active;
  if(a==='start'){const r=S.routines[i];S.active={t0:Date.now(),name:r.name,ex:r.ex.map(x=>({n:x.n,sets:Array.from({length:x.s},()=>({w:x.w,r:x.r,d:0}))}))}}
  else if(a==='blank'){S.active={t0:Date.now(),name:'자유 운동',ex:[],cardio:{k:'천국의 계단',m:0}}}
