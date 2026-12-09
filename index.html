@@ -102,6 +102,7 @@ S=S||{routines:[
 {id:2,name:'하체',ex:[{n:'스쿼트',s:4,r:8,w:50},{n:'레그프레스',s:3,r:12,w:80}]}],logs:[],active:null};
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 if(!S.rec){S.routines.unshift({id:900001,name:'추천 전신 루틴',ex:[{n:'바벨 벤치 프레스',s:3,r:12,w:30},{n:'랫 풀다운',s:3,r:12,w:20},{n:'레그 프레스',s:3,r:12,w:40},{n:'덤벨 숄더 프레스',s:3,r:12,w:10},{n:'덤벨 컬',s:3,r:12,w:10}]});S.rec=1;save()}
+if(!S.split){S.routines.unshift({id:900002,name:'앞판 루틴 (가슴·어깨·이두·앞벅지)',ex:[{n:'바벨 벤치 프레스',s:4,r:10,w:30},{n:'체스트 프레스 머신',s:3,r:12,w:30},{n:'덤벨 숄더 프레스',s:3,r:12,w:10},{n:'사이드 레터럴 레이즈(덤벨·케이블·머신)',s:3,r:15,w:5},{n:'바벨 컬',s:3,r:12,w:10},{n:'레그 프레스',s:4,r:12,w:40},{n:'레그 익스텐션',s:3,r:15,w:40}]},{id:900003,name:'뒷판 루틴 (등·후면어깨·삼두·뒷벅지·엉덩이)',ex:[{n:'랫 풀다운',s:4,r:10,w:20},{n:'시티드 케이블 로우',s:3,r:12,w:20},{n:'리어 델트 플라이(덤벨·머신·케이블)',s:3,r:15,w:5},{n:'트라이셉스 푸시다운(케이블)',s:3,r:12,w:10},{n:'루마니안 데드리프트(RDL · 바벨/덤벨)',s:4,r:10,w:40},{n:'라잉 레그 컬',s:3,r:12,w:40},{n:'힙 쓰러스트(바벨·머신)',s:3,r:12,w:40}]});S.split=1;save()}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const $=s=>document.querySelector(s);
