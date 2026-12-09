@@ -106,14 +106,13 @@ body{font-size:15px}main{padding:26px 16px}h1{font-family:'Noto Sans KR',sans-se
 const K='workout-tracker-v1';
 let S=null;
 try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
-S=S||{routines:[
-{id:1,name:'가슴과 삼두',ex:[{n:'벤치프레스',s:4,r:8,w:40},{n:'인클라인 덤벨프레스',s:3,r:10,w:14},{n:'트라이셉스 푸시다운',s:3,r:12,w:20}]},
-{id:2,name:'하체',ex:[{n:'스쿼트',s:4,r:8,w:50},{n:'레그프레스',s:3,r:12,w:80}]}],logs:[],active:null};
+S=S||{routines:[],logs:[],active:null};
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 if(!S.dailyMigration){
  S.routines.forEach(r=>{if([900001,900002,900003].includes(r.id))r.id='legacy-'+r.id});
  S.dailyMigration=1; S.rec=1; S.split=1; save();
 }
+if(!S.routineResetV3){S.routines=[];S.routineResetV3=1;save()}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const $=s=>document.querySelector(s);
@@ -146,12 +145,13 @@ function vToday(){
 
 function vRoutine(){
  if(edit){
+  loadPhotos();
   let h=`<h1>${edit.id?'루틴 편집':'새 루틴'}</h1><div class="card"><label>루틴 이름<input data-f="rn" value="${esc(edit.name)}"></label>`;
   edit.ex.forEach((x,j)=>h+=`<div class="ex"><div class="edit-preview" data-preview="${esc(x.n)}">${exercisePreview(x.n)}</div><label>운동 이름<input data-f="en" data-j="${j}" value="${esc(x.n)}"></label><div class="g3">${stp(j,'s','세트',x.s,'es')}${stp(j,'r','횟수',x.r,'er')}${stp(j,'w','kg',x.w,'ew')}</div><div class="row"><button class="ghost" data-a="rdel" data-j="${j}">이 운동 삭제</button></div></div>`);
   return h+'<div class="row"><button class="ghost" data-a="radd">운동 추가</button></div></div><div class="row"><button data-a="rsave">루틴 저장</button><button class="ghost" data-a="rcancel">취소</button></div>';
  }
  let h='<h1>루틴</h1><p class="sub">자주 하는 운동을 루틴으로 저장해 두세요.</p>';
- h+=recCards();
+ if(!S.routines.length)h+='<div class="card"><p class="sub" style="margin:0">저장된 루틴이 없어요. 새 루틴을 만들어 보세요.</p></div>';
  S.routines.forEach((r,i)=>h+=`<div class="card"><h2>${esc(r.name)}</h2><p class="sub">${r.ex.map(x=>`${esc(x.n)} ${x.s}×${x.r}`).join(', ')}</p><div class="row"><button class="ghost" data-a="redit" data-i="${i}">편집</button><button class="ghost" data-a="rremove" data-i="${i}">삭제</button></div></div>`);
  return h+'<button data-a="rnew">새 루틴 만들기</button>';
 }
